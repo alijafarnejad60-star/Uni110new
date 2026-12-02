@@ -869,7 +869,7 @@ const DEFAULT_DATA = {
   universities: DEFAULT_UNIVERSITIES
 };
 
-const STORAGE_KEY = "UNI110_CMS_DATA_V5";
+const STORAGE_KEY = "UNI110_CMS_DATA_V7";
 const CLOUD_KEY = "UNI110_SUPABASE_CFG";
 
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -1448,44 +1448,58 @@ function renderHomePage() {
   return `
     <div class="hero">
       <div style="max-width:1040px;margin:auto;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap">
-        <div style="flex:1 1 320px">
+        <div style="flex:1 1 340px">
           <h1>${APP.heroTitle}</h1>
           <p>${APP.heroSubtitle}</p>
+          <div class="info-box" style="background:rgba(255,255,255,.07);border-color:rgba(79,209,224,.35);color:#eaf3ff;margin-bottom:1.1rem">
+            <h3 style="color:#4fd1e0;margin-bottom:.35rem">ویژگی‌ها و خصوصیات مجموعه UNI110</h3>
+            <ul class="feat-list" style="margin:0;color:#dce8f7;font-size:.92rem">
+              <li>پشتیبانی مستقیم فارسی‌زبان و همراهی گام‌به‌گام از تصمیم تا استقرار در استانبول</li>
+              <li>شفافیت در استعلام‌ها و ارائه خدمات یکپارچه در یک مرجع معتبر</li>
+              <li>دسترسی سریع و مجزا به هر خدمت تنها با یک کلیک روی باکس مربوطه</li>
+            </ul>
+          </div>
           <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <button type="button" class="btn wa" data-wa-general>گفتگو در واتساپ</button>
-            <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#unis">مشاهده دانشگاه‌ها</a>
+            <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#about">درباره UNI110</a>
           </div>
         </div>
-        <img src="${APP.heroImg}" alt="UNI110" style="width:min(250px,65%);margin:auto;border-radius:14px" onerror="this.onerror=null;this.src='${DEFAULT_HERO}'">
+        <img src="${APP.heroImg}" alt="UNI110" style="width:min(240px,65%);margin:auto;border-radius:14px" onerror="this.onerror=null;this.src='${DEFAULT_HERO}'">
       </div>
     </div>
     <main>
       <section>
-        <h2>خدمات ما (برای ورود به صفحه اختصاصی هر بخش کلیک کنید)</h2>
+        <h2>بخش‌های خدمات UNI110</h2>
         <div class="grid">
-          <div class="card"><div><div class="ico">₺</div><h3>تبدیل ارز</h3><p>دلار، یورو، لیر ترکیه و تتر با نرخ لحظه‌ای و پشتیبانی مستقیم.</p></div><a class="btn ghost" href="#currency">ورود به صفحه ارز ←</a></div>
-          <div class="card"><div><div class="ico">✈</div><h3>کارگو و ارسال بین‌المللی</h3><p>ارسال ایمن و سریع بار از ایران به ترکیه و برعکس.</p></div><a class="btn ghost" href="#cargo">ورود به صفحه کارگو ←</a></div>
-          <div class="card"><div><div class="ico">🎓</div><h3>پذیرش دانشگاه در ترکیه</h3><p>معرفی کامل دانشگاه‌ها، مکان پردیس، رنکینگ و ثبت درخواست پذیرش.</p></div><a class="btn ghost" href="#unis">ورود به صفحه دانشگاه‌ها ←</a></div>
-          <div class="card"><div><div class="ico">🪪</div><h3>خدمات اقامت ترکیه</h3><p>مشاوره مدارک، نوبت راندوو و راهنمای کامل اداره مهاجرت.</p></div><a class="btn ghost" href="#res">ورود به صفحه اقامت ←</a></div>
-          <div class="card"><div><div class="ico">🛡️</div><h3>بیمه اقامتی</h3><p>محاسبه آنلاین نرخ بیمه درمانی برای اداره مهاجرت.</p></div><a class="btn ghost" href="#ins">ورود به صفحه بیمه ←</a></div>
-          <div class="card"><div><div class="ico">🏘️</div><h3>محله‌های استانبول و املاک</h3><p>بررسی کامل محله‌ها، مترو، متروبوس، ساحل، مراکز خرید، بیمارستان و دانشگاه‌ها.</p></div><a class="btn ghost" href="#realestate">ورود به صفحه محله‌ها ←</a></div>
+          <a class="card" href="#currency" style="text-decoration:none;color:inherit">
+            <div><div class="ico">₺</div><h3>تبدیل ارز</h3><p>خرید و تبدیل ارز با پشتیبانی مستقیم و هماهنگی سریع.</p></div>
+            <span class="btn ghost">ورود به بخش ارز ←</span>
+          </a>
+          <a class="card" href="#cargo" style="text-decoration:none;color:inherit">
+            <div><div class="ico">✈</div><h3>کارگو و ارسال بار</h3><p>ارسال بار و بسته بین ایران و ترکیه در مسیرهای عادی و VIP.</p></div>
+            <span class="btn ghost">ورود به بخش کارگو ←</span>
+          </a>
+          <a class="card" href="#unis" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🎓</div><h3>دانشگاه‌های ترکیه</h3><p>معرفی دانشگاه‌ها، مکان پردیس، رنکینگ، ویژگی‌ها و ثبت درخواست پذیرش.</p></div>
+            <span class="btn ghost">ورود به بخش دانشگاه‌ها ←</span>
+          </a>
+          <a class="card" href="#res" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🪪</div><h3>اقامت و راندوو ترکیه</h3><p>راهنمای کامل مدارک اقامتی و مشاوره پرونده و نوبت اداره مهاجرت.</p></div>
+            <span class="btn ghost">ورود به بخش اقامت ←</span>
+          </a>
+          <a class="card" href="#ins" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🛡️</div><h3>بیمه درمانی اقامتی</h3><p>بررسی طرح‌ها، لوگوها و استعلام بیمه‌نامه درمانی اقامتی.</p></div>
+            <span class="btn ghost">ورود به بخش بیمه ←</span>
+          </a>
+          <a class="card" href="#realestate" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🏘️</div><h3>محله‌های استانبول و املاک</h3><p>بررسی کامل محله‌ها، فاصله تا مترو، متروبوس، ساحل، مراکز خرید، بیمارستان و دانشگاه‌ها.</p></div>
+            <span class="btn ghost">ورود به بخش محله‌ها ←</span>
+          </a>
+          <a class="card" href="#about" style="text-decoration:none;color:inherit">
+            <div><div class="ico">ℹ️</div><h3>درباره مجموعه UNI110</h3><p>آشنایی بیشتر با اهداف، رویکرد کاری و خدمات مجموعه ما.</p></div>
+            <span class="btn ghost">ورود به بخش درباره ما ←</span>
+          </a>
         </div>
-      </section>
-
-      <section>
-        <h2>محاسبه سریع ارز و کارگو</h2>
-        <div class="row">
-          <div><h3>تبدیل ارز</h3>${renderCurrencyWidget()}</div>
-          <div><h3>محاسبه هزینه کارگو</h3>${renderCargoWidget()}</div>
-        </div>
-      </section>
-
-      <section>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
-          <h2 style="margin:0">دانشگاه‌های منتخب ترکیه</h2>
-          <a class="btn" href="#unis">مشاهده همه ${fa(APP.universities.length)} دانشگاه ←</a>
-        </div>
-        ${renderUniversityCards(6)}
       </section>
     </main>`;
 }
