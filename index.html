@@ -929,7 +929,7 @@ async function uploadDataImages(value, path = "site") {
   const sb = getSupabase();
   if (typeof value === "string" && /^data:image\//i.test(value)) {
     const match = value.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
-    if (!match) throw new Error("یکی از تصاویر، فرمت معتبر data URL ندارد.");
+    if (!match) return value; // تصاویر SVG پیش‌فرض (غیر base64) همان‌طور که هستند نگه داشته می‌شوند
     const mime = match[1];
     const ext = (mime.split("/")[1] || "jpg").replace("jpeg", "jpg").replace(/[^a-z0-9]/gi, "");
     const binary = atob(match[2]);
