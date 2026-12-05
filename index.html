@@ -1108,7 +1108,7 @@ async function recordLead(leadObj) {
   APP.leads.unshift(item);
   saveLocalState();
   sendEmailNotification(item);
-  sendLeadToCloud(item);
+  await sendLeadToCloud(item);
   return item;
 }
 
@@ -1128,25 +1128,20 @@ function openWA(text, customNumber) {
   const cleanNum = /^\d{8,15}$/.test(n) ? n : "905073150715";
   const url = "https://api.whatsapp.com/send?phone=" + cleanNum + "&text=" + encodeURIComponent(text);
 
-  // در تبلت‌ها و برخی مرورگرها popup blocker یا target=_blank با window.open ممکن است عمل نکند؛
-  // از anchor کلیک‌شده یا ناوبری مطمئن استفاده می‌کنیم تا در تمام مرورگرهای تبلت کار کند.
-  const a = document.createElement("a");
-  a.href = url;
-  a.target = "_blank";
-  a.rel = "noopener noreferrer";
-  a.style.display = "none";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    a.remove();
-    // fallback مستقیم اگر پنجره جدید در تبلت مسدود یا نادیده گرفته شد
-    try {
-      const w = window.open(url, "_blank", "noopener,noreferrer");
-      if (!w) window.location.assign(url);
-    } catch (e) {
-      window.location.assign(url);
-    }
-  }, 60);
+  // موبایل و تبلت (از جمله سافاری iOS/iPadOS): بعد از await ثبت لید، اثر کلیک کاربر ممکن است از بین رفته باشد
+  // و popup بلاک شود؛ ناوبری مستقیم همیشه کار می‌کند و واتساپ را باز می‌کند.
+  const isTouchDevice = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent) ||
+    (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent));
+  if (isTouchDevice) {
+    window.location.href = url;
+    return;
+  }
+
+  // دسکتاپ: تب جدید؛ اگر بلاک شد در همان تب باز می‌شود (بدون باز شدن دوبار)
+  let w = null;
+  try { w = window.open(url, "_blank"); } catch (e) { w = null; }
+  if (w) { try { w.opener = null; } catch (e) {} }
+  else { window.location.assign(url); }
 }
 
 /* ===== کنترل منوی همبرگری ===== */
@@ -1352,8 +1347,26 @@ $("dOk").addEventListener("click", async () => {
     text = `سلام، از طریق سایت UNI110 درخواست ارسال بار دارم.\n\nنام: ${name || "—"}\n\nشماره تماس: ${ph || "—"}\n\nنوع ارسال: ${modalMode.method}\n\nمسیر: ${modalMode.dirText}\n\nوزن بار: ${fa(modalMode.w)} کیلوگرم\n\nهزینه تقریبی: ${fa(modalMode.total)} تومان\n\nزمان تقریبی تحویل: ${modalMode.delivery}`;
   }
 
-  if (name || ph || (msg && msg !== "—")) {
-    recordLead({ name: name || "بدون نام", phone: ph || "ثبت نشده", service: serviceLabel, detail: detailLabel }).catch(() => {});
+  const okBtn = $("dOk");
+  if (okBtn.dataset.busy === "1") return;
+  const okBtnText = okBtn.textContent;
+  okBtn.dataset.busy = "1";
+  okBtn.disabled = true;
+  okBtn.textContent = "در حال ثبت...";
+  let waitTimer = null;
+  try {
+    // ثبت همه درخواست‌ها (حتی بدون نام و شماره)؛ حداکثر ۳ ثانیه صبر می‌کنیم تا اینترنت ضعیف کاربر را گیر نیندازد
+    await Promise.race([
+      recordLead({ name: name || "بدون نام", phone: ph || "ثبت نشده", service: serviceLabel, detail: detailLabel }),
+      new Promise(resolve => { waitTimer = setTimeout(resolve, 3000); })
+    ]);
+  } catch (e) {
+    console.warn("Lead record failed:", e);
+  } finally {
+    if (waitTimer) clearTimeout(waitTimer);
+    okBtn.disabled = false;
+    okBtn.textContent = okBtnText;
+    okBtn.dataset.busy = "0";
   }
   closeDialogSafely();
   openWA(text);
