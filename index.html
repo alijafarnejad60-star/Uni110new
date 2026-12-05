@@ -1015,14 +1015,14 @@ async function pushToCloud() {
   cloudSyncInProgress = true;
   try {
     const sb = getSupabase();
-    const payload = await uploadDataImages({ ...APP, ADMIN_PASS: "" });
+    const payload = await uploadDataImages({ ...APP, ADMIN_PASS: "", leads: [] });
     const { error } = await sb.from("settings").upsert(
       { key: SETTINGS_KEY, value: payload },
       { onConflict: "key" }
     );
     if (error) throw error;
     // Replace local data URLs with public Storage URLs after a successful database save.
-    APP = { ...payload, ADMIN_PASS: APP.ADMIN_PASS || "" };
+    APP = { ...payload, ADMIN_PASS: APP.ADMIN_PASS || "", leads: APP.leads || [] };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(APP));
     updateChrome();
     return { ok: true };
@@ -1036,6 +1036,23 @@ async function pushToCloud() {
       setTimeout(() => pushToCloud(), 250);
     }
   }
+}
+
+async function pullLeads() {
+  if (!ADMIN_AUTH) return;
+  try {
+    const { data, error } = await getSupabase().from("leads").select("id,name,phone,service,detail,date,created_at").order("created_at", { ascending: false });
+    if (error) throw error;
+    APP.leads = (data || []).map(r => ({ id: r.id, name: r.name, phone: r.phone, service: r.service, detail: r.detail, date: r.date }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(APP));
+  } catch (e) { console.warn("Supabase leads read failed:", e); }
+}
+
+async function sendLeadToCloud(item) {
+  try {
+    const { error } = await getSupabase().from("leads").insert({ id: item.id, name: item.name, phone: item.phone, service: item.service, detail: item.detail, date: item.date });
+    if (error) throw error;
+  } catch (e) { console.warn("Supabase lead insert failed:", e); }
 }
 
 function scheduleCloudSync() {
@@ -1091,7 +1108,7 @@ async function recordLead(leadObj) {
   APP.leads.unshift(item);
   saveLocalState();
   sendEmailNotification(item);
-  pushToCloud().catch(() => {});
+  sendLeadToCloud(item);
   return item;
 }
 
@@ -2206,6 +2223,7 @@ function bindAdminPage() {
         if (error) throw error;
         if (!data.session) throw new Error("نشست ورود مدیر ایجاد نشد.");
         ADMIN_AUTH = true;
+        await pullLeads();
         renderApp();
       } catch (e) {
         errBox.textContent = "ورود ناموفق بود: " + (e.message || "اطلاعات ورود را بررسی کنید.");
@@ -2259,13 +2277,15 @@ function bindAdminPage() {
     $("clearLeadsBtn").onclick = () => {
       if (!confirm("تمام لیست درخواست‌ها پاک شود؟")) return;
       APP.leads = [];
+      getSupabase().from("leads").delete().neq("id", "").then(r => { if (r.error) console.warn("Supabase leads delete failed:", r.error); });
       saveLocalState(); renderApp();
     };
   }
 
   document.querySelectorAll("[data-del-lead]").forEach(btn => {
     btn.onclick = () => {
-      APP.leads.splice(Number(btn.dataset.delLead), 1);
+      const gone = APP.leads.splice(Number(btn.dataset.delLead), 1)[0];
+      if (gone) getSupabase().from("leads").delete().eq("id", gone.id).then(r => { if (r.error) console.warn("Supabase lead delete failed:", r.error); });
       saveLocalState(); renderApp();
     };
   });
@@ -2564,6 +2584,7 @@ window.addEventListener("hashchange", renderApp);
   } catch (e) { console.warn("Supabase auth session unavailable:", e); }
   renderApp();
   await pullFromCloud();
+  if (ADMIN_AUTH) { await pullLeads(); renderApp(); }
 })();
 </script>
 </body>
