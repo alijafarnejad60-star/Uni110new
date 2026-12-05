@@ -880,6 +880,7 @@ let sbClient = null;
 let cloudSyncTimer = null;
 let cloudSyncInProgress = false;
 let cloudSyncQueued = false;
+let cloudReady = false;
 
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
@@ -962,6 +963,7 @@ async function pullFromCloud() {
     const sb = getSupabase();
     const { data, error } = await sb.from("settings").select("key,value").eq("key", SETTINGS_KEY).maybeSingle();
     if (error) throw error;
+    cloudReady = true;
     if (data && data.value && typeof data.value === "object") {
       const cloudData = data.value;
       // Preserve locally captured leads if the cloud snapshot does not contain them.
@@ -1006,19 +1008,21 @@ function subscribeToCloud() {
 }
 
 async function pushToCloud() {
+  if (!ADMIN_AUTH) return { ok: false, reason: "فقط مدیر واردشده می‌تواند در Supabase ذخیره کند." };
+  if (!cloudReady) return { ok: false, reason: "اطلاعات فعلی سایت هنوز از Supabase دریافت نشده است؛ صفحه را رفرش کنید و دوباره ذخیره کنید." };
   if (cloudSyncTimer) { clearTimeout(cloudSyncTimer); cloudSyncTimer = null; }
   if (cloudSyncInProgress) { cloudSyncQueued = true; return { ok: true, queued: true }; }
   cloudSyncInProgress = true;
   try {
     const sb = getSupabase();
-    const payload = await uploadDataImages(APP);
+    const payload = await uploadDataImages({ ...APP, ADMIN_PASS: "" });
     const { error } = await sb.from("settings").upsert(
       { key: SETTINGS_KEY, value: payload },
       { onConflict: "key" }
     );
     if (error) throw error;
     // Replace local data URLs with public Storage URLs after a successful database save.
-    APP = payload;
+    APP = { ...payload, ADMIN_PASS: APP.ADMIN_PASS || "" };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(APP));
     updateChrome();
     return { ok: true };
@@ -1035,10 +1039,15 @@ async function pushToCloud() {
 }
 
 function scheduleCloudSync() {
+  if (!ADMIN_AUTH) return;
   if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
   cloudSyncTimer = setTimeout(async () => {
     const result = await pushToCloud();
-    if (!result.ok) console.warn("UNI110 cloud auto-sync failed:", result.reason);
+    if (!result.ok) {
+      console.warn("UNI110 cloud auto-sync failed:", result.reason);
+      const st = $("admStatus");
+      if (st) { st.innerHTML = '<div class="note err"></div>'; st.firstChild.textContent = "ذخیره در Supabase ناموفق بود: " + (result.reason || "خطای نامشخص"); }
+    }
   }, 900);
 }
 
