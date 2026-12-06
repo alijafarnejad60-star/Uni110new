@@ -1673,7 +1673,7 @@ function renderUniversitiesPage() {
   return `
     <main>
       ${pageBanner("unis")}
-      ${renderUniQuickLinks()}
+      ${renderUniQuickLinks("unis")}
       <div class="note">وضعیت شناسایی هر دانشگاه در ایران باید با فهرست رسمی وزارت علوم یا وزارت بهداشت و برای سال تحصیلی مربوطه تطبیق داده شود. روی دکمه «مشاهده صفحه دانشگاه» بزنید تا مکان دقیق، ویژگی‌ها، رنکینگ و گالری عکس را ببینید.</div>
       <div id="uniList">${renderUniversityCards()}</div>
       <div style="margin-top:1rem"><a class="btn ghost" href="#bank">🏦 افتتاح حساب بانکی در ترکیه ←</a></div>
@@ -2667,13 +2667,17 @@ function newBanner(title, sub, backHref, backLabel) {
     </div></div>`;
 }
 
-function renderUniQuickLinks() {
+function renderUniQuickLinks(active) {
+  const cls = k => (active === k ? "btn" : "btn ghost");
+  const uniBtn = active === "unis"
+    ? `<button type="button" class="btn" onclick="document.getElementById('uniList').scrollIntoView({behavior:'smooth'})">🎓 دانشگاه‌ها</button>`
+    : `<a class="btn ghost" href="#unis" onclick="window.__goUniList=true">🎓 دانشگاه‌ها</a>`;
   return `<div class="qgrid">
-    <button type="button" class="btn" onclick="document.getElementById('uniList').scrollIntoView({behavior:'smooth'})">🎓 دانشگاه‌ها</button>
-    <a class="btn ghost" href="#denklik">📄 دنکلیک چیست؟</a>
-    <a class="btn ghost" href="#unidocs">📑 مدارک ثبت‌نام</a>
-    <a class="btn ghost" href="#transfer">🇮🇷 انتقالی به ایران</a>
-    <a class="btn ghost" href="#tomer">📘 تومر چیست؟</a>
+    ${uniBtn}
+    <a class="${cls("denklik")}" href="#denklik">📄 دنکلیک چیست؟</a>
+    <a class="${cls("unidocs")}" href="#unidocs">📑 مدارک ثبت‌نام</a>
+    <a class="${cls("transfer")}" href="#transfer">🇮🇷 انتقالی به ایران</a>
+    <a class="${cls("tomer")}" href="#tomer">📘 تومر چیست؟</a>
   </div>`;
 }
 
@@ -2684,7 +2688,7 @@ function renderInfoPage(key) {
     : `<div class="info-box"><h3>${x.h}</h3>${x.p ? `<p style="margin:.2rem 0">${x.p}</p>` : ""}${x.l ? `<ul class="feat-list">${x.l.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}</div>`).join("");
   return `<main>
     ${newBanner(p.title, p.sub, key === "trust" ? "#home" : "#unis", key === "trust" ? "بازگشت به صفحه اصلی" : "بازگشت به دانشگاه‌ها")}
-    ${key === "trust" ? "" : renderUniQuickLinks()}
+    ${key === "trust" ? "" : renderUniQuickLinks(key)}
     ${body}
     <button type="button" class="btn wa" data-wa-general>💬 مشاوره در واتساپ</button>
   </main>`;
@@ -2817,6 +2821,11 @@ function renderApp() {
     bindCargoWidget();
   }
   window.scrollTo({ top: 0, behavior: "instant" });
+  if (window.__goUniList && hash === "unis") {
+    const listEl = $("uniList");
+    if (listEl) listEl.scrollIntoView();
+  }
+  window.__goUniList = false;
 }
 
 window.addEventListener("hashchange", renderApp);
