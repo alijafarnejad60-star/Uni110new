@@ -144,6 +144,10 @@ footer{background:var(--navy);color:#cfdcf0;padding:1.6rem 1rem;font-size:.9rem;
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);max-width:min(520px,92vw);width:100%}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.service-drawer,.drawer-backdrop{transition:none}}
+.qgrid{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0 0 1.2rem}.qgrid .btn{padding:.75rem .6rem;text-align:center}
+.faq-item{border:1px solid var(--line);border-radius:10px;background:var(--card);margin-bottom:.55rem;padding:.2rem .95rem}.faq-item summary{cursor:pointer;font-weight:700;padding:.6rem 0}.faq-item p{margin:.1rem 0 .8rem;color:var(--mut)}
+.offer-empty{opacity:.55;border-style:dashed;min-height:160px;align-items:center;justify-content:center;text-align:center;color:var(--mut)}
+.bank-logo{width:84px;height:60px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);padding:4px}
 </style>
 </head>
 <body>
@@ -197,6 +201,16 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="drawer-list">
       <a href="#res" class="drawer-link" data-route="res"><span>🪪 مدارک و خدمات اقامت ترکیه</span><span>←</span></a>
       <a href="#ins" class="drawer-link" data-route="ins"><span>🛡️ بیمه درمانی اقامتی</span><span>←</span></a>
+    </div>
+  </div>
+
+  <div class="drawer-cat">
+    <div class="drawer-cat-title">خدمات بیشتر</div>
+    <div class="drawer-list">
+      <a href="#bank" class="drawer-link" data-route="bank"><span>🏦 افتتاح حساب بانکی در ترکیه</span><span>←</span></a>
+      <a href="#offers" class="drawer-link" data-route="offers"><span>🎁 آفرها</span><span>←</span></a>
+      <a href="#trust" class="drawer-link" data-route="trust"><span>🤝 چرا به ما اعتماد کنید؟</span><span>←</span></a>
+      <a href="#faq" class="drawer-link" data-route="faq"><span>❓ سوالات متداول</span><span>←</span></a>
     </div>
   </div>
 
@@ -867,7 +881,9 @@ const DEFAULT_DATA = {
     }
   ],
   neighborhoods: DEFAULT_NEIGHBORHOODS,
-  universities: DEFAULT_UNIVERSITIES
+  universities: DEFAULT_UNIVERSITIES,
+  offers: Array.from({ length: 10 }, () => ({ title: "", price: "", desc: "", img: "", waText: "" })),
+  bankLogos: ["", "", ""]
 };
 
 const STORAGE_KEY = "UNI110_CMS_DATA_V7";
@@ -1333,6 +1349,10 @@ $("dOk").addEventListener("click", async () => {
     serviceLabel = "بیمه اقامتی: " + modalMode.n;
     detailLabel = `مدت: ${x1 || "—"} | سن: ${modalMode.age || "—"} | تولد: ${x2 || "—"}`;
     text = `سلام، از طریق سایت UNI110 درخواست بیمه اقامتی دارم.\n\nشرکت بیمه: ${modalMode.n}\n\nمدت بیمه: ${x1 || "—"}\n\nسن: ${modalMode.age || "—"}\n\nنام و نام خانوادگی: ${name || "—"}\n\nتاریخ تولد: ${x2 || "—"}\n\nشماره تماس: ${ph || "—"}\n\nتوضیحات: ${msg}`;
+  } else if (modalMode.k === "gen") {
+    serviceLabel = modalMode.label + modalMode.n;
+    detailLabel = msg;
+    text = (modalMode.waText || `سلام، از طریق سایت UNI110 درباره «${modalMode.n}» سؤال دارم.`) + `\n\nنام: ${name || "—"}\n\nشماره تماس: ${ph || "—"}\n\nتوضیحات: ${msg}`;
   } else if (modalMode.k === "hood") {
     serviceLabel = "املاک و محله: " + modalMode.n;
     detailLabel = msg;
@@ -1587,6 +1607,7 @@ function renderHomePage() {
           <div style="display:flex;gap:.6rem;flex-wrap:wrap">
             <button type="button" class="btn wa" data-wa-general>گفتگو در واتساپ</button>
             <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#about">درباره UNI110</a>
+            <a class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)" href="#trust">🤝 چرا به ما اعتماد کنید؟</a>
           </div>
         </div>
         <img src="${APP.heroImg}" alt="UNI110" style="width:min(240px,65%);margin:auto;border-radius:14px" onerror="this.onerror=null;this.src='${DEFAULT_HERO}'">
@@ -1624,6 +1645,22 @@ function renderHomePage() {
             <div><div class="ico">ℹ️</div><h3>درباره مجموعه UNI110</h3><p>آشنایی بیشتر با اهداف، رویکرد کاری و خدمات مجموعه ما.</p></div>
             <span class="btn ghost">ورود به بخش درباره ما ←</span>
           </a>
+          <a class="card" href="#trust" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🤝</div><h3>چرا به ما اعتماد کنید؟</h3><p>ما خودمان دانشجوییم و مسیر را رفته‌ایم؛ دلایل اعتماد را ببینید.</p></div>
+            <span class="btn ghost">ورود ←</span>
+          </a>
+          <a class="card" href="#bank" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🏦</div><h3>افتتاح حساب بانکی در ترکیه</h3><p>معرفی زراعت بانک، ایش بانک و واکیف بانک و کمک ما در افتتاح حساب.</p></div>
+            <span class="btn ghost">ورود ←</span>
+          </a>
+          <a class="card" href="#offers" style="text-decoration:none;color:inherit">
+            <div><div class="ico">🎁</div><h3>آفرها</h3><p>پیشنهادهای ویژه و آفرهای UNI110.</p></div>
+            <span class="btn ghost">مشاهده آفرها ←</span>
+          </a>
+          <a class="card" href="#faq" style="text-decoration:none;color:inherit">
+            <div><div class="ico">❓</div><h3>سوالات متداول</h3><p>پاسخ سؤال‌های رایج درباره تحصیل و زندگی در ترکیه.</p></div>
+            <span class="btn ghost">مشاهده سوالات ←</span>
+          </a>
         </div>
       </section>
     </main>`;
@@ -1636,8 +1673,10 @@ function renderUniversitiesPage() {
   return `
     <main>
       ${pageBanner("unis")}
+      ${renderUniQuickLinks()}
       <div class="note">وضعیت شناسایی هر دانشگاه در ایران باید با فهرست رسمی وزارت علوم یا وزارت بهداشت و برای سال تحصیلی مربوطه تطبیق داده شود. روی دکمه «مشاهده صفحه دانشگاه» بزنید تا مکان دقیق، ویژگی‌ها، رنکینگ و گالری عکس را ببینید.</div>
-      ${renderUniversityCards()}
+      <div id="uniList">${renderUniversityCards()}</div>
+      <div style="margin-top:1rem"><a class="btn ghost" href="#bank">🏦 افتتاح حساب بانکی در ترکیه ←</a></div>
     </main>`;
 }
 
@@ -2015,6 +2054,8 @@ function renderAdminPage() {
         <button class="tab-btn ${ADMIN_TAB === "prices" ? "active" : ""}" data-tab="prices" type="button">💰 قیمت کارگو و بیمه</button>
         <button class="tab-btn ${ADMIN_TAB === "unis" ? "active" : ""}" data-tab="unis" type="button">🎓 دانشگاه‌ها و عکس‌ها</button>
         <button class="tab-btn ${ADMIN_TAB === "sections" ? "active" : ""}" data-tab="sections" type="button">🖼️ صفحات منو</button>
+        <button class="tab-btn ${ADMIN_TAB === "offers" ? "active" : ""}" data-tab="offers" type="button">🎁 آفرها</button>
+        <button class="tab-btn ${ADMIN_TAB === "banks" ? "active" : ""}" data-tab="banks" type="button">🏦 لوگوی بانک‌ها</button>
         <button class="tab-btn ${ADMIN_TAB === "cloud" ? "active" : ""}" data-tab="cloud" type="button">☁️ انتشار سراسری و پشتیبان</button>
       </div>
 
@@ -2200,6 +2241,39 @@ function renderAdminPage() {
               </div>`).join("")}
           </div>` : ""}
 
+        ${ADMIN_TAB === "banks" ? (ensureBankLogos(), `
+          <div class="card">
+            <h3>لوگوی بانک‌ها (صفحه افتتاح حساب بانکی)</h3>
+            <p>اگر لوگو نگذارید، طرح نمادین پیش‌فرض نمایش داده می‌شود. بهتر است لوگو PNG یا SVG با پس‌زمینه روشن باشد.</p>
+            ${BANK_LIST.map((b, i) => `
+              <div class="admin-item">
+                <b>${b.fa} (${b.n})</b>
+                <div style="margin:.4rem 0"><img src="${APP.bankLogos[i] || makeInsLogo(...b.logo)}" style="width:100px;height:68px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px"> ${APP.bankLogos[i] ? `<button type="button" class="btn danger sm" data-bl-del="${i}">حذف لوگو (بازگشت به پیش‌فرض)</button>` : ""}</div>
+                <div class="admin-grid">
+                  <div><label>لینک لوگو</label><input data-bl-url="${i}" dir="ltr" placeholder="https://..."></div>
+                  <div><label>یا انتخاب لوگو از دستگاه</label><input type="file" accept="image/*" data-bl-file="${i}"></div>
+                </div>
+              </div>`).join("")}
+          </div>`) : ""}
+
+        ${ADMIN_TAB === "offers" ? (ensureOffers(), `
+          <div class="card">
+            <h3>مدیریت آفرها (۱۰ باکس)</h3>
+            <p>باکس خالی در سایت فقط یک کادر خالی نمایش داده می‌شود. هر باکسی را که پر کنید، به‌صورت آفر نمایش داده می‌شود.</p>
+            ${APP.offers.slice(0, 10).map((o, i) => `
+              <details class="admin-item"><summary><b>آفر ${fa(i + 1)}${o.title ? " — " + o.title : ""}</b></summary>
+                <label>عنوان</label><input data-off-title="${i}" value="${o.title || ""}">
+                <label>قیمت (مثلاً ۱۰۰ دلار)</label><input data-off-price="${i}" value="${o.price || ""}">
+                <label>توضیحات</label><textarea data-off-desc="${i}" rows="3">${o.desc || ""}</textarea>
+                <label>متن پیام واتساپ (اختیاری)</label><input data-off-wa="${i}" value="${o.waText || ""}">
+                ${o.img ? `<img src="${o.img}" style="width:120px;height:80px;object-fit:cover;border-radius:6px;margin-top:.5rem"> <button type="button" class="btn danger sm" data-off-delimg="${i}">حذف عکس</button>` : ""}
+                <div class="admin-grid" style="margin-top:.4rem">
+                  <div><label>لینک عکس</label><input data-off-imgurl="${i}" dir="ltr" placeholder="https://..."></div>
+                  <div><label>یا انتخاب عکس از دستگاه</label><input type="file" accept="image/*" data-off-imgfile="${i}"></div>
+                </div>
+              </details>`).join("")}
+          </div>`) : ""}
+
         ${ADMIN_TAB === "cloud" ? `
           <div class="card" style="margin-bottom:1rem">
             <h3>اتصال Supabase و همگام‌سازی سراسری</h3>
@@ -2253,6 +2327,29 @@ function bindAdminPage() {
       ADMIN_TAB = btn.dataset.tab;
       renderApp();
     };
+  });
+
+  document.querySelectorAll("[data-bl-file]").forEach(inp => {
+    inp.onchange = async e => {
+      if (!e.target.files[0]) return;
+      collectAdminInputs();
+      APP.bankLogos[Number(inp.dataset.blFile)] = await compressImageFile(e.target.files[0], 400, 0.9);
+      saveLocalState(); renderApp();
+    };
+  });
+  document.querySelectorAll("[data-bl-del]").forEach(btn => {
+    btn.onclick = () => { collectAdminInputs(); APP.bankLogos[Number(btn.dataset.blDel)] = ""; saveLocalState(); renderApp(); };
+  });
+  document.querySelectorAll("[data-off-imgfile]").forEach(inp => {
+    inp.onchange = async e => {
+      if (!e.target.files[0]) return;
+      collectAdminInputs();
+      APP.offers[Number(inp.dataset.offImgfile)].img = await compressImageFile(e.target.files[0], 900, 0.78);
+      saveLocalState(); renderApp();
+    };
+  });
+  document.querySelectorAll("[data-off-delimg]").forEach(btn => {
+    btn.onclick = () => { collectAdminInputs(); APP.offers[Number(btn.dataset.offDelimg)].img = ""; saveLocalState(); renderApp(); };
   });
 
   $("admLogout").onclick = async () => {
@@ -2477,6 +2574,21 @@ function bindAdminPage() {
 }
 
 function collectAdminInputs() {
+  document.querySelectorAll("[data-bl-url]").forEach(el => {
+    const u = el.value.trim();
+    if (u) { ensureBankLogos(); APP.bankLogos[Number(el.dataset.blUrl)] = u; }
+  });
+  document.querySelectorAll("[data-off-title]").forEach(el => {
+    const i = Number(el.dataset.offTitle);
+    const o = APP.offers && APP.offers[i];
+    if (!o) return;
+    o.title = el.value.trim();
+    o.price = document.querySelector(`[data-off-price="${i}"]`).value.trim();
+    o.desc = document.querySelector(`[data-off-desc="${i}"]`).value.trim();
+    o.waText = document.querySelector(`[data-off-wa="${i}"]`).value.trim();
+    const u = document.querySelector(`[data-off-imgurl="${i}"]`).value.trim();
+    if (u) o.img = u;
+  });
   if ($("cfgEmail")) {
     document.querySelectorAll("[data-cnt-label]").forEach(el => {
       const i = Number(el.dataset.cntLabel);
@@ -2540,6 +2652,116 @@ function collectAdminInputs() {
   });
 }
 
+/* ===== بخش‌های جدید: دکمه‌های دانشگاه‌ها، صفحات اطلاعاتی، سوالات متداول، آفرها، بانک ===== */
+const INFO_PAGES = {"denklik": {"ico": "📄", "title": "دنکلیک (Denklik) چیست؟", "sub": "معادل‌سازی مدرک تحصیلی شما با نظام آموزشی ترکیه", "sec": [{"h": "دنکلیک چیست؟", "p": "دنکلیک یعنی تأییدیه همترازی مدرک تحصیلی خارج از ترکیه با مدارک رسمی ترکیه. برای مدرک دیپلم و پیش‌دانشگاهی معمولاً وزارت آموزش ملی ترکیه (MEB) و برای مدارک دانشگاهی سازمان آموزش عالی ترکیه (YÖK) بررسی را انجام می‌دهد."}, {"h": "برای چه کاری لازم است؟", "l": ["ثبت‌نام قطعی در بعضی دانشگاه‌ها و مقاطع که ارائه همترازی دیپلم را می‌خواهند", "ادامه تحصیل دانش‌آموزان در مدارس ترکیه", "ادامه تحصیل در مقاطع بالاتر یا شناسایی مدرک دانشگاهی در ترکیه"]}, {"h": "مدارک معمول", "l": ["اصل دیپلم یا گواهی پایان تحصیل و ریزنمرات", "ترجمه رسمی (ترکی یا انگلیسی) همراه با تأییدیه‌های دادگستری، وزارت خارجه ایران و کنسولگری ترکیه", "کپی پاسپورت و عکس", "فرم درخواست و در صورت نیاز مدارک اقامت"]}, {"h": "مشابه دنکلیک چه چیزهایی هست؟", "l": ["دنکلیک دانشگاهی (YÖK Denklik): همترازی مدارک دانشگاهی خارج از ترکیه", "تانیما (Tanıma): شناسایی مدرک دانشگاهی برای استفاده در ترکیه", "ارزشیابی مدارک تحصیلی در ایران: برای مدارک گرفته‌شده در ترکیه که می‌خواهید در ایران استفاده کنید"]}, {"note": "اطلاعات این صفحه راهنمای کلی است و قوانین هر سال و هر دانشگاه ممکن است تغییر کند؛ برای استعلام نهایی با کارشناسان UNI110 در ارتباط باشید."}]}, "unidocs": {"ico": "📑", "title": "مدارک ثبت‌نام دانشگاه‌ها", "sub": "فهرست کامل مدارک و مشخص‌کردن مدارکی که ترجمه می‌خواهند", "sec": [{"h": "مدارک لازم برای ثبت‌نام", "l": ["پاسپورت معتبر", "دیپلم و ریزنمرات دبیرستان (و پیش‌دانشگاهی در صورت وجود)", "مدرک لیسانس و ریزنمرات برای ارشد؛ مدرک ارشد برای دکتری", "گواهی زبان (ترکی، انگلیسی) یا آمادگی برای آزمون زبان دانشگاه", "عکس پرسنلی و فرم درخواست دانشگاه", "رزومه و انگیزه‌نامه (برای ارشد و دکتری)", "نمره آزمون‌های لازم مثل YÖS یا SAT، در صورت نیاز دانشگاه"]}, {"h": "مدارکی که ترجمه می‌خواهند", "l": ["دیپلم و ریزنمرات: ترجمه رسمی و تأیید دادگستری و وزارت خارجه", "مدرک لیسانس و ریزنمرات: ترجمه رسمی و تأییدیه‌ها", "پاسپورت: ترجمه نوتر در صورت درخواست دانشگاه", "گواهی عدم سوءپیشینه یا مدارک تکمیلی: در صورت درخواست دانشگاه"]}, {"h": "مدارکی که معمولاً ترجمه نمی‌خواهند", "l": ["مدرک زبان بین‌المللی مثل IELTS، TOEFL یا TÖMER", "عکس و فرم درخواست", "رزومه و انگیزه‌نامه که خودتان به زبان دانشگاه می‌نویسید"]}, {"h": "زمان‌بندی", "p": "آماده‌کردن ترجمه و تأییدیه‌ها معمولاً بیشترین زمان را می‌گیرد؛ بهتر است حداقل دو تا سه ماه قبل از مهلت ثبت‌نام شروع کنید."}, {"note": "اطلاعات این صفحه راهنمای کلی است و قوانین هر سال و هر دانشگاه ممکن است تغییر کند؛ برای استعلام نهایی با کارشناسان UNI110 در ارتباط باشید."}]}, "transfer": {"ico": "🇮🇷", "title": "انتقالی به ایران", "sub": "اگر در ترکیه درس می‌خوانید و می‌خواهید به دانشگاه ایران منتقل شوید", "sec": [{"h": "انتقالی به ایران یعنی چه و برای چه؟", "p": "انتقالی یعنی ادامه تحصیل در دانشگاه ایرانی بعد از گذراندن بخشی از تحصیل در ترکیه. دانشجویان معمولاً برای بازگشت به ایران، نزدیکی به خانواده، کاهش هزینه یا مدرک ایرانی این مسیر را انتخاب می‌کنند."}, {"h": "مدارک مورد نیاز", "l": ["ریزنمرات و گواهی اشتغال به تحصیل از دانشگاه ترکیه (با ترجمه و تأییدیه‌ها)", "دیپلم و مدارک قبلی با ترجمه و تأیید", "پاسپورت و صفحات ورود و خروج", "فرم‌های درخواست و ارزشیابی وزارت علوم یا دانشگاه مقصد", "تأییدیه این‌که دانشگاه ترکیه در فهرست دانشگاه‌های مورد تأیید وزارت علوم یا بهداشت ایران است"]}, {"h": "زمان و امتحان", "l": ["زمان بررسی معمولاً از چند ماه تا بیش از یک سال طول می‌کشد و به دانشگاه مقصد و ظرفیت بستگی دارد", "بسته به رشته و دانشگاه مقصد، ممکن است آزمون یا ارزیابی تعیین سطح لازم باشد", "همه واحدها لزوماً پذیرفته نمی‌شوند و ممکن است برخی دروس دوباره ارائه شود"]}, {"h": "قبل از شروع حتماً چک کنید", "p": "قبل از انتخاب دانشگاه در ترکیه، شناسایی آن در ایران و امکان انتقال را بررسی کنید تا بعداً مشکلی پیش نیاید. مسیر انتقال را می‌توانید قبل از ثبت‌نام با ما مشورت کنید."}, {"note": "اطلاعات این صفحه راهنمای کلی است و قوانین هر سال و هر دانشگاه ممکن است تغییر کند؛ برای استعلام نهایی با کارشناسان UNI110 در ارتباط باشید."}]}, "tomer": {"ico": "📘", "title": "تومر (TÖMER) و حاضرلیک چیست؟", "sub": "زبان ترکی، سال آمادگی و دلیل بهتر بودن تحصیل به زبان ترکی", "sec": [{"h": "تومر چیست؟", "p": "TÖMER مخفف «مرکز آموزش زبان ترکی» است و در بسیاری از دانشگاه‌های ترکیه برای آموزش ترکی به خارجی‌ها دوره دارد. بعد از دوره، آزمون می‌دهید و گواهی سطح زبان (A1 تا C2) می‌گیرید. دانشگاه‌ها برای رشته‌های ترکی‌زبان معمولاً حداقل سطح B2 را می‌خواهند."}, {"h": "حاضرلیک (Hazırlık) چیست؟", "p": "حاضرلیک سال آمادگی زبان است؛ اگر سطح زبان شما برای رشته کافی نباشد، یک یا دو ترم زبان می‌خوانید و بعد وارد رشته اصلی می‌شوید. در برخی دانشگاه‌ها با گواهی معتبر زبان یا قبولی در آزمون تعیین سطح از آن معاف می‌شوید."}, {"h": "چرا بهتر است ترکی بخوانیم؟", "l": ["شهریه رشته‌های ترکی‌زبان معمولاً کمتر از رشته‌های انگلیسی‌زبان است", "گزینه‌های بیشتر دانشگاه و رشته، از جمله دانشگاه‌های دولتی", "زندگی روزمره، اداره‌ها، اقامت و دوستی با ترک‌ها راحت‌تر می‌شود", "فرصت کار پاره‌وقت و شغل بعد از تحصیل بیشتر می‌شود", "یادگیری ترکی در زندگی و مدرک هر دو به شما کمک می‌کند"]}, {"h": "چطور شروع کنیم؟", "p": "سطح فعلی شما را می‌سنجیم و پیشنهاد می‌دهیم تومر بخوانید، مستقیم وارد حاضرلیک شوید یا رشته انگلیسی‌زبان انتخاب کنید."}, {"note": "اطلاعات این صفحه راهنمای کلی است و قوانین هر سال و هر دانشگاه ممکن است تغییر کند؛ برای استعلام نهایی با کارشناسان UNI110 در ارتباط باشید."}]}, "trust": {"ico": "🤝", "title": "چرا باید به UNI110 اعتماد کنید؟", "sub": "چون مسیری را که شما می‌خواهید بروید، خودمان رفته‌ایم", "sec": [{"h": "ما خودمان دانشجوی اینجا هستیم", "p": "ما مشاور پشت میز نیستیم؛ خودمان در ترکیه درس می‌خوانیم و همه مراحل را تجربه کرده‌ایم: ثبت‌نام، اقامت، بیمه، خانه و ارز. نصیحت ما از تجربه است."}, {"h": "چه چیزی ما را متفاوت می‌کند", "l": ["با دانشگاه‌ها در ارتباط مستقیم هستیم و مسیر پذیرش را می‌شناسیم", "سال‌ها سابقه در کمک به دانشجویان و خانواده‌ها", "دفتر در تهران و تبریز؛ می‌توانید حضوری هم صحبت کنید", "توضیح شفاف هزینه‌ها و مراحل قبل از هر پرداخت", "پاسخگویی فارسی و واتساپ در تمام مراحل"]}, {"h": "قول ما به شما", "l": ["هر چیزی را که ندانیم، حدس نمی‌زنیم و استعلام می‌کنیم", "اگر مسیری برای شما مناسب نباشد، صادقانه می‌گوییم", "هزینه‌ها را قبل از شروع روشن می‌کنیم و هزینه پنهان نداریم", "مشاوره اولیه بدون تعهد است"]}, {"h": "بدون دلهره شروع کنید", "p": "تصمیم برای مهاجرت یا تحصیل در خارج بزرگ است و نگرانی طبیعی است. فقط یک پیام بدهید؛ ما کنار شما هستیم تا گام به گام جلو بروید."}]}};
+const FAQ_LIST = [["ارز را از کجا تهیه کنم؟", "برای تبدیل ارز می‌توانید از بخش «خرید و تبدیل ارز» سایت یا صرافی‌های معتبر استفاده کنید. نرخ‌ها را قبل از معامله مقایسه کنید."], ["دلار بیاورم بهتر است یا لیر؟", "معمولاً مقدار کمی لیر برای هزینه‌های روز اول و بقیه را دلار یا یورو همراه داشته باشید و در ترکیه تبدیل کنید. حمل مبلغ زیاد ارز نقد ریسک دارد و باید قوانین گمرکی را رعایت کرد."], ["حد مجاز ورود ارز نقد به ترکیه چقدر است؟", "طبق قوانین فعلی ترکیه، ورود ارز نقد بیش از ۱۰ هزار یورو یا معادل آن باید اعلام شود. قبل از سفر، قانون روز را بررسی کنید."], ["کدام دانشگاه ترکیه بهتر است؟", "به بودجه، رشته، زبان تحصیل و شهر بستگی دارد. دانشگاه‌های دولتی معمولاً شهریه کمتر و رقابت بیشتر دارند و دانشگاه‌های خصوصی ظرفیت و شرایط انعطاف‌پذیرتر. از بخش دانشگاه‌ها شروع کنید یا از ما مشاوره بگیرید."], ["شهریه دانشگاه‌ها چقدر است؟", "بسته به دانشگاه و رشته متفاوت است. شهریه هر دانشگاه در صفحه همان دانشگاه آمده و برای رقم قطعی استعلام لازم است."], ["آیا باید زبان ترکی بلد باشم؟", "برای رشته‌های ترکی‌زبان بله؛ معمولاً سطح B2 یا گذراندن حاضرلیک لازم است. رشته‌های انگلیسی‌زبان گواهی زبان انگلیسی می‌خواهند."], ["مدارک را باید ترجمه کنم؟", "بله، مدارک تحصیلی معمولاً ترجمه رسمی و تأییدیه‌های دادگستری، وزارت خارجه و کنسولگری ترکیه می‌خواهند. فهرست کامل در بخش مدارک ثبت‌نام دانشگاه‌ها آمده است."], ["اقامت دانشجویی چطور گرفته می‌شود؟", "بعد از ثبت‌نام و ورود، با مدارک دانشگاه، بیمه و آدرس محل سکونت از طریق اداره مهاجرت اقامت می‌گیرید. جزئیات را در بخش اقامت ببینید."], ["بیمه درمانی لازم است؟", "بله، برای اقامت دانشجویی و گرفتن آن بیمه درمانی لازم است. طرح‌ها و قیمت‌ها در بخش بیمه آمده است."], ["ارسال بار از ایران به ترکیه چگونه است؟", "از بخش کارگو می‌توانید وزن و مسیر را وارد کنید، هزینه را ببینید و درخواست بدهید. ارسال مواد ممنوع یا محدود ممکن نیست."], ["خانه را از کجا پیدا کنم؟", "در بخش «محله‌های استانبول و املاک» محله‌ها را بر اساس مترو، دانشگاه و هزینه بررسی کنید و بعد با ما مشورت کنید."], ["حساب بانکی در ترکیه چطور باز می‌شود؟", "با پاسپورت، مدارک اقامت یا دانشجویی و شماره مالیاتی می‌توان حساب باز کرد. در صفحه افتتاح حساب بانکی ما کمک می‌کنیم."], ["کار پاره‌وقت برای دانشجو مجاز است؟", "شرایط کار دانشجویان خارجی قانونی است ولی نیاز به مجوز و رعایت محدودیت دارد. قبل از شروع کار از شرایط روز مطلع شوید."], ["هزینه زندگی ماهانه چقدر است؟", "به شهر، سبک زندگی و مسکن بستگی دارد و در استانبول بالاتر از شهرهای دیگر است. برای برنامه‌ریزی دقیق از ما بپرسید."], ["سیم‌کارت و اینترنت چطور بگیرم؟", "بعد از ورود می‌توانید با پاسپورت سیم‌کارت بگیرید و آن را در سیستم ثبت کنید. بدون ثبت ممکن است مسدود شود."], ["برای انتقالی به ایران چه کنم؟", "اول مطمئن شوید دانشگاه شما در ایران شناسایی شده است. جزئیات در صفحه «انتقالی به ایران» آمده است."], ["تومر و حاضرلیک چه فرقی دارند؟", "تومر دوره آموزش زبان ترکی و گواهی سطح است؛ حاضرلیک سال آمادگی زبان داخل دانشگاه است."], ["قبل از پرداخت چطور مطمئن شوم؟", "هزینه و مراحل را قبل از شروع به‌طور شفاف توضیح می‌دهیم. با ما در واتساپ صحبت کنید و هر سؤالی دارید بپرسید."]];
+const BANK_LIST = [{"n": "Ziraat Bankası", "fa": "زراعت بانک", "y": "۱۸۶۳", "logo": ["ZB", "Ziraat Bankası", "#c8102e", "#ffffff", "#ffd23f"], "t": "بانک دولتی", "rk": "یکی از بزرگ‌ترین بانک‌های ترکیه از نظر دارایی و تعداد شعب", "d": "قدیمی‌ترین و گسترده‌ترین بانک دولتی ترکیه با شعب فراوان در شهرهای کوچک و بزرگ؛ انتخاب مناسب برای دانشجویان و ساکنان بلندمدت."}, {"n": "İş Bankası", "fa": "ایش بانک", "y": "۱۹۲۴", "logo": ["İB", "İş Bankası", "#0a3d91", "#ffffff", "#4fd1e0"], "t": "بانک خصوصی", "rk": "از بزرگ‌ترین بانک‌های خصوصی ترکیه", "d": "اولین بانک ملی ترکیه که پس از تأسیس جمهوری ایجاد شد؛ اپلیکیشن قوی و خدمات متنوع دیجیتال و حساب‌های ارزی."}, {"n": "VakıfBank", "fa": "واکیف بانک", "y": "۱۹۵۴", "logo": ["VB", "VakıfBank", "#f7b500", "#2b2b2b", "#1a1a1a"], "t": "بانک دولتی (وقف)", "rk": "از بانک‌های بزرگ و پرمشتری ترکیه", "d": "بانک مرتبط با نهاد وقف با شعب متعدد و خدمات کارت، حساب ارزی و بانکداری موبایل."}];
+const BANK_DOCS = ["پاسپورت معتبر", "مدرک اقامت یا مدارک دانشجویی و پذیرش", "آدرس محل سکونت", "شماره تلفن ترکیه", "شماره مالیاتی (Vergi numarası) در صورت نیاز"];
+
+function newBanner(title, sub, backHref, backLabel) {
+  return `
+    <div class="crumb"><a href="#home">خانه</a> <span>/</span> <span>${title}</span></div>
+    <div class="page-banner"><div>
+      <a class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3);margin-bottom:.6rem" href="${backHref || "#home"}">← ${backLabel || "بازگشت به صفحه اصلی"}</a>
+      <h1>${title}</h1><p>${sub || ""}</p>
+    </div></div>`;
+}
+
+function renderUniQuickLinks() {
+  return `<div class="qgrid">
+    <button type="button" class="btn" onclick="document.getElementById('uniList').scrollIntoView({behavior:'smooth'})">🎓 دانشگاه‌ها</button>
+    <a class="btn ghost" href="#denklik">📄 دنکلیک چیست؟</a>
+    <a class="btn ghost" href="#unidocs">📑 مدارک ثبت‌نام</a>
+    <a class="btn ghost" href="#transfer">🇮🇷 انتقالی به ایران</a>
+    <a class="btn ghost" href="#tomer">📘 تومر چیست؟</a>
+  </div>`;
+}
+
+function renderInfoPage(key) {
+  const p = INFO_PAGES[key];
+  const body = p.sec.map(x => x.note
+    ? `<div class="note">${x.note}</div>`
+    : `<div class="info-box"><h3>${x.h}</h3>${x.p ? `<p style="margin:.2rem 0">${x.p}</p>` : ""}${x.l ? `<ul class="feat-list">${x.l.map(i => `<li>${i}</li>`).join("")}</ul>` : ""}</div>`).join("");
+  return `<main>
+    ${newBanner(p.title, p.sub, key === "trust" ? "#home" : "#unis", key === "trust" ? "بازگشت به صفحه اصلی" : "بازگشت به دانشگاه‌ها")}
+    ${key === "trust" ? "" : renderUniQuickLinks()}
+    ${body}
+    <button type="button" class="btn wa" data-wa-general>💬 مشاوره در واتساپ</button>
+  </main>`;
+}
+
+function renderFaqPage() {
+  return `<main>
+    ${newBanner("سوالات متداول", "پاسخ سؤال‌های رایج درباره تحصیل، اقامت و زندگی در ترکیه")}
+    ${FAQ_LIST.map(q => `<details class="faq-item"><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("")}
+    <div class="note">سؤال شما در این فهرست نیست؟ از ما بپرسید.</div>
+    <button type="button" class="btn wa" data-wa-general>💬 پرسش در واتساپ</button>
+  </main>`;
+}
+
+function ensureBankLogos() {
+  if (!Array.isArray(APP.bankLogos)) APP.bankLogos = [];
+  while (APP.bankLogos.length < 3) APP.bankLogos.push("");
+}
+
+function ensureOffers() {
+  if (!Array.isArray(APP.offers)) APP.offers = [];
+  while (APP.offers.length < 10) APP.offers.push({ title: "", price: "", desc: "", img: "", waText: "" });
+}
+
+function renderOffersPage() {
+  ensureOffers();
+  const boxes = APP.offers.slice(0, 10).map((o, i) => (o.title || o.desc || o.img || o.price)
+    ? `<div class="card">
+        <div>
+          ${o.img ? `<img class="card-thumb" src="${o.img}" alt="${o.title || ""}">` : ""}
+          <h3>${o.title || ""}</h3>
+          ${o.price ? `<div class="big">${o.price}</div>` : ""}
+          <p>${o.desc || ""}</p>
+        </div>
+        <button type="button" class="btn wa" data-offer-req="${i}">💬 دریافت آفر در واتساپ</button>
+      </div>`
+    : `<div class="card offer-empty"></div>`).join("");
+  return `<main>
+    ${newBanner("آفرها", "پیشنهادهای ویژه UNI110")}
+    <div class="grid">${boxes}</div>
+  </main>`;
+}
+
+function renderBankPage() {
+  return `<main>
+    ${newBanner("افتتاح حساب بانکی در ترکیه", "ما برای شما در بانک‌های معتبر ترکیه حساب باز می‌کنیم")}
+    <div class="grid">${BANK_LIST.map((b, i) => `
+      <div class="card">
+        <div>
+          <div style="display:flex;gap:.7rem;align-items:center;margin-bottom:.4rem">
+            <img class="bank-logo" src="${(APP.bankLogos && APP.bankLogos[i]) || makeInsLogo(...b.logo)}" alt="${b.n}">
+            <div><h3 style="margin:0">${b.fa}</h3><div style="color:var(--mut);font-size:.85rem;direction:ltr;text-align:right">${b.n}</div></div>
+          </div>
+          <div class="sum"><b>سال تأسیس</b><span>${b.y}</span><b>نوع بانک</b><span>${b.t}</span><b>جایگاه</b><span>${b.rk}</span></div>
+          <p>${b.d}</p>
+        </div>
+        <button type="button" class="btn wa" data-bank-req="${i}">💬 درخواست افتتاح حساب</button>
+      </div>`).join("")}</div>
+    <div class="info-box" style="margin-top:1rem"><h3>مدارک معمول افتتاح حساب</h3><ul class="feat-list">${BANK_DOCS.map(d => `<li>${d}</li>`).join("")}</ul></div>
+    <div class="note">شرایط هر بانک و هر دوره ممکن است تغییر کند؛ برای استعلام دقیق با ما در ارتباط باشید. لوگوهای نمایش‌داده‌شده نمادین هستند.</div>
+  </main>`;
+}
+
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-offer-req]");
+  if (o) {
+    const ofr = APP.offers[Number(o.dataset.offerReq)];
+    if (ofr) openModal("درخواست آفر: " + ofr.title, "", { k: "gen", label: "آفر: ", n: ofr.title, waText: ofr.waText || "" });
+    return;
+  }
+  const b = e.target.closest("[data-bank-req]");
+  if (b) {
+    const bk = BANK_LIST[Number(b.dataset.bankReq)];
+    openModal("افتتاح حساب در " + bk.fa, "", { k: "gen", label: "افتتاح حساب: ", n: bk.fa + " (" + bk.n + ")", waText: "سلام، از طریق سایت UNI110 درخواست افتتاح حساب بانکی در ترکیه دارم." });
+  }
+});
+
 function renderApp() {
   setDrawerOpen(false);
   updateChrome();
@@ -2576,6 +2798,14 @@ function renderApp() {
     bindInsuranceWidget();
   } else if (hash === "realestate") {
     root.innerHTML = renderRealEstatePage();
+  } else if (INFO_PAGES[hash]) {
+    root.innerHTML = renderInfoPage(hash);
+  } else if (hash === "faq") {
+    root.innerHTML = renderFaqPage();
+  } else if (hash === "offers") {
+    root.innerHTML = renderOffersPage();
+  } else if (hash === "bank") {
+    root.innerHTML = renderBankPage();
   } else if (hash === "about") {
     root.innerHTML = renderAboutPage();
   } else if (hash === "admin") {
